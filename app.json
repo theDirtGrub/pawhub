@@ -1,0 +1,102 @@
+{
+  "expo": {
+    "name": "PawHub",
+    "slug": "pawhub",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icons/dog-paw.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.pawhub.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/icons/dog-paw-foreground.png",
+        "monochromeImage": "./assets/icons/dog-paw-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.pawhub.app",
+      "versionCode": 1
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-image",
+      "expo-sharing",
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PawHub uses your photos to build your pet’s album.",
+          "cameraPermission": "PawHub uses the camera to take pet photos and scan documents."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "PawHub adds vet visits and appointments to your calendar."
+        }
+      ],
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "CatPaw",
+            "ios": "./assets/icons/cat-paw.png",
+            "android": {
+              "backgroundColor": "#000000",
+              "foregroundImage": "./assets/icons/cat-paw-foreground.png",
+              "monochromeImage": "./assets/icons/cat-paw-monochrome.png"
+            }
+          },
+          {
+            "name": "Bunny",
+            "ios": "./assets/icons/bunny.png",
+            "android": {
+              "backgroundColor": "#000000",
+              "foregroundImage": "./assets/icons/bunny-foreground.png",
+              "monochromeImage": "./assets/icons/bunny-monochrome.png"
+            }
+          },
+          {
+            "name": "Puppy",
+            "ios": "./assets/icons/puppy.png",
+            "android": {
+              "backgroundColor": "#000000",
+              "foregroundImage": "./assets/icons/puppy-foreground.png",
+              "monochromeImage": "./assets/icons/puppy-monochrome.png"
+            }
+          },
+          {
+            "name": "Cat",
+            "ios": "./assets/icons/cat.png",
+            "android": {
+              "backgroundColor": "#000000",
+              "foregroundImage": "./assets/icons/cat-foreground.png",
+              "monochromeImage": "./assets/icons/cat-monochrome.png"
+            }
+          }
+        ]
+      ],
+      "./plugins/withReleaseSigning"
+    ],
+    "scheme": "pawhub",
+    "experiments": {
+      "typedRoutes": false
+    },
+    "backgroundColor": "#000000"
+  }
+}

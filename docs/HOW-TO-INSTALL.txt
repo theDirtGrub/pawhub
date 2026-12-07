@@ -1,0 +1,44 @@
+PAWHUB BETA - HOW TO INSTALL
+============================
+
+Thanks for testing! PawHub is a pet care app: pet profiles, photos,
+training, toys, vet records and appointments.
+
+WHAT YOU NEED
+- An Android phone running Android 7 or newer (iPhones can't install it).
+
+INSTALL
+1. Download the file ending in .apk from this folder onto your phone.
+   Pick the one with the highest version number if there is more than one.
+2. Open it, either from the download notification or from your Files /
+   My Files app under Downloads.
+3. If Android says it can't install apps from this source, tap Settings,
+   turn on "Allow from this source", then go back.
+4. Tap Install.
+   Google Play Protect may warn that it doesn't recognise the app. That's
+   normal for a test app that isn't in the Play Store: choose
+   "More details" -> "Install anyway".
+5. Open PawHub Beta and tap "> start terminal".
+
+PERMISSIONS
+The app asks for the camera and photos only when you use them: for pet
+photos and for scanning paperwork. Nothing is sent anywhere.
+
+YOUR DATA
+- Everything stays on your phone. Uninstalling the app deletes it.
+- Keep a copy now and then: settings (the [● local] button, top right)
+  -> "export my data". That saves everything, photos included, into one
+  file you can put on your drive or email to yourself.
+
+UPDATES
+When a new version shows up in this folder, download it and install it
+over the old one, the same way. Your pets and photos stay.
+See CHANGELOG.md for what's new.
+
+CHECKING THE FILE (optional, for the techy)
+SHA256.txt holds the checksum of the APK. The source code is on GitHub;
+the README there explains how to check the download.
+
+FOUND A PROBLEM?
+Send a screenshot of the start screen or the bottom of settings (it shows
+the version and build number), plus what you were doing when it went wrong.
