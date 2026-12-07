@@ -13,6 +13,19 @@ both in the app: on the boot screen and at the bottom of settings.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+### Features
+- Back up to your own home server (optional). If you run Docker at home, the new
+  PawHub server keeps a copy of your pets' records and of the photos and documents you add
+  in PawHub. It never touches the rest of your camera roll.
+  - Setup: unzip `pawhub-server.zip` from the shared folder and run `./setup.sh`.
+    Details are in its README.
+  - Pair your phone by scanning the QR code the server shows, or in settings → home server.
+  - The app keeps working offline and catches up when it can reach the server.
+  - Works on your home Wi-Fi. Add Tailscale later to sync from anywhere.
+- The app icon now follows the skin: it turns grey with the grey skin.
+
 ## [0.1.0] - 2026-12-07
 
 First beta for friends and family.

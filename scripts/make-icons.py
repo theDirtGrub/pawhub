@@ -6,6 +6,9 @@ into assets/icons/:
   <name>-foreground.png   Android adaptive icon foreground (transparent, art in the safe zone)
   <name>-monochrome.png   Android themed icon (white art, transparent)
   <name>.png              full icon (art on black), used for iOS / the default icon
+and the same again as <name>-grey-*.png in the grey skin's colour (the icon
+follows the skin, see src/lib/appIcon.ts). The monochrome icon has no colour,
+so both skins share it.
 
 Each glyph is a cell 0.6 wide by 1.0 tall (monospace, lineHeight = font size):
   █ full, ▀ top half, ▄ bottom half, ▌ left half, ▐ right half, ─ thin middle line.
@@ -45,11 +48,12 @@ def read_art():
 
 
 def read_colors():
+    """Primary colour per skin (file-name suffix -> rgb), and the background."""
     text = open(THEME, encoding='utf-8').read()
-    block = text[text.index('const terminal'):]
-    primary = re.search(r"primary:\s*'(#[0-9A-Fa-f]{6})'", block).group(1)
-    bg = re.search(r"bg:\s*'(#[0-9A-Fa-f]{6})'", block).group(1)
-    return hex_rgb(primary), hex_rgb(bg)
+    green = text[text.index('const terminal'):]
+    grey = text[text.index("name: 'grey'"):]
+    pick = lambda block, key: hex_rgb(re.search(key + r":\s*'(#[0-9A-Fa-f]{6})'", block).group(1))
+    return {'': pick(green, 'primary'), '-grey': pick(grey, 'primary')}, pick(green, 'bg')
 
 
 def rects(lines, diameter):
@@ -109,12 +113,14 @@ def render(path, boxes, fg, bg=None):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    primary, bg = read_colors()
+    colors, bg = read_colors()
     for name, lines in read_art().items():
         safe = rects(lines, SAFE_DIAMETER)
-        render(os.path.join(OUT, f'{name}-foreground.png'), safe, primary)
+        full = rects(lines, FULL_DIAMETER)
         render(os.path.join(OUT, f'{name}-monochrome.png'), safe, (255, 255, 255))
-        render(os.path.join(OUT, f'{name}.png'), rects(lines, FULL_DIAMETER), primary, bg)
+        for suffix, primary in colors.items():
+            render(os.path.join(OUT, f'{name}{suffix}-foreground.png'), safe, primary)
+            render(os.path.join(OUT, f'{name}{suffix}.png'), full, primary, bg)
         print('wrote', name)
 
 

@@ -1,0 +1,5 @@
+node_modules/
+# your pets' data and your settings: never commit these
+data/
+.env
+tailscale/state/

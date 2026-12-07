@@ -1,0 +1,54 @@
+# PawHub home server.
+#
+#   First time:  ./setup.sh          (or: cp .env.example .env, edit it, docker compose up -d)
+#   Settings:    .env                (see .env.example; nothing in this file needs editing)
+#   Your data:   ./data              (back up this folder and you have everything)
+#
+# Out of the box the server is reachable on your home network at
+# http://<this-computer's-ip>:8787. To also reach it from anywhere, turn on the
+# optional Tailscale container below by filling in the Tailscale lines in .env
+# and running `docker compose up -d` again.
+name: pawhub
+
+services:
+  pawhub:
+    build: .
+    image: pawhub-server:local
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      HOUSEHOLD_NAME: ${HOUSEHOLD_NAME:-home}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+    ports:
+      # PAWHUB_BIND=127.0.0.1 in .env hides the server from your home network
+      # (Tailscale-only); the default makes it reachable on your LAN.
+      - "${PAWHUB_BIND:-0.0.0.0}:${PAWHUB_PORT:-8787}:8787"
+    volumes:
+      - ./data:/data
+
+  # Optional. Starts only when .env has COMPOSE_PROFILES=tailscale.
+  # It joins the pawhub container's network and serves it over HTTPS at
+  # https://<TS_HOSTNAME>.<your-tailnet>.ts.net (needs MagicDNS and HTTPS
+  # certificates switched on in the Tailscale admin console).
+  tailscale:
+    image: tailscale/tailscale:stable
+    profiles: ["tailscale"]
+    network_mode: service:pawhub
+    restart: unless-stopped
+    depends_on:
+      pawhub:
+        condition: service_started
+        restart: true
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_HOSTNAME: ${TS_HOSTNAME:-pawhub}
+      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_USERSPACE: "true" # no /dev/net/tun or extra privileges needed
+    volumes:
+      - ./tailscale/state:/var/lib/tailscale # this machine's Tailscale identity: keep it private
+      - ./tailscale/config:/config:ro

@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Build a signed release APK locally with Gradle (Android Studio's toolchain).
 #
-#   scripts/build-apk.sh          beta: "PawHub Beta", local storage only (for testers)
+#   scripts/build-apk.sh          beta: "PawHub Beta" for testers (local storage; can pair their own server)
 #   scripts/build-apk.sh personal your own build, syncs with the home server
 #
 # Needs the release key set up in ~/.gradle/gradle.properties (see
@@ -45,7 +45,13 @@ cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
 echo $BUILD > "build-numbers/$VARIANT"   # only after a successful build
 (cd apk && shasum -a 256 "${OUT:t}" > SHA256.txt)   # testers check their download against this
 cp CHANGELOG.md apk/CHANGELOG.md   # upload these next to the APK
-[ "$VARIANT" = beta ] && cp docs/HOW-TO-INSTALL.txt apk/HOW-TO-INSTALL.txt
+if [ "$VARIANT" = beta ]; then
+  cp docs/HOW-TO-INSTALL.txt apk/HOW-TO-INSTALL.txt
+  # Testers who want their own home server get it as a zip next to the APK
+  # (never with anyone's settings, data or Tailscale identity in it).
+  rm -f apk/pawhub-server.zip
+  zip -qr apk/pawhub-server.zip server -x 'server/node_modules/*' 'server/data/*' 'server/.env' 'server/tailscale/state/*' '*.DS_Store'
+fi
 
 # Leave android/ set up for your own phone again, so `npx expo run:android` works as before.
 if [ "$VARIANT" = beta ]; then
@@ -54,4 +60,4 @@ if [ "$VARIANT" = beta ]; then
 fi
 
 echo "\nBuilt $OUT (v$VERSION, build $BUILD)"
-echo "Upload everything in apk/ (APK, SHA256.txt, CHANGELOG.md, HOW-TO-INSTALL.txt) to the shared folder."
+echo "Upload everything in apk/ (APK, SHA256.txt, CHANGELOG.md, HOW-TO-INSTALL.txt, pawhub-server.zip) to the shared folder."

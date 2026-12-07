@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Device from 'expo-device';
 import { useEffect, useState } from 'react';
 import { Switch, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { Alert } from '../lib/alert';
 import { PHASE_INFO } from '../components/SyncBadge';
 import { DATE_FORMAT_LABEL, DateFormat, formatDate, setDateFormat, useDateFormat } from '../lib/dates';
@@ -10,7 +11,7 @@ import { ApiError, getServerConfig, health, normalizeBaseUrl, onServerConfigChan
 import { freeUpSpace, getStoragePrefs, localUsage, setStoragePrefs, useFileIndexVersion } from '../lib/files';
 import { versionLabel } from '../lib/appInfo';
 import { exportData } from '../lib/exportData';
-import { appIconSupported, setAppIcon, useAppIcon } from '../lib/appIcon';
+import { appIconSupported, matchIconToSkin, setAppIcon, useAppIcon } from '../lib/appIcon';
 import { IS_BETA, setStorageMode, StorageMode, useStorageMode } from '../lib/storageMode';
 import { useSync } from '../lib/sync';
 import { fmtDateTime, todayYmd } from '../lib/util';
@@ -40,8 +41,23 @@ export default function Settings() {
   const mode = useStorageMode();
   const server = mode === 'server';
 
-  const [url, setUrl] = useState(cfg?.baseUrl ?? '');
-  const [code, setCode] = useState('');
+  // Filled in when the app was opened from a pairing link (see app/pair.tsx).
+  const { pairUrl, pairCode } = useLocalSearchParams<{ pairUrl?: string; pairCode?: string }>();
+  const [url, setUrl] = useState(pairUrl || cfg?.baseUrl || '');
+  const [code, setCode] = useState(pairCode ?? '');
+  // A new pairing link while settings is already open: take its values over.
+  const [link, setLink] = useState(`${pairUrl}|${pairCode}`);
+  if (link !== `${pairUrl}|${pairCode}`) {
+    setLink(`${pairUrl}|${pairCode}`);
+    if (pairUrl) setUrl(pairUrl);
+    if (pairCode) setCode(pairCode);
+  }
+  useEffect(() => {
+    if (!pairUrl && !pairCode) return;
+    setStorageMode('server');
+    if (getServerConfig())
+      Alert.alert('Already paired', 'This phone is already connected to a server. Disconnect it first to pair with this one.');
+  }, [pairUrl, pairCode]);
   const [checking, setChecking] = useState(false);
   const [reachable, setReachable] = useState<string | null>(null);
 
@@ -61,7 +77,7 @@ export default function Settings() {
   const doPair = async () => {
     const base = normalizeBaseUrl(url);
     if (!base) return Alert.alert('Enter your server address');
-    if (!code.trim()) return Alert.alert('Enter the pairing code', 'It is printed in the server logs: docker compose logs pawhub');
+    if (!code.trim()) return Alert.alert('Enter the pairing code', 'On the server, run ./setup.sh pair to show one.');
     setChecking(true);
     try {
       const res = await pair(base, code, Device.deviceName ?? Device.modelName ?? 'Phone');
@@ -75,7 +91,7 @@ export default function Settings() {
       const msg =
         e instanceof ApiError
           ? e.status === 401
-            ? 'That code is wrong or expired. Run "pawhub-cli pair" on the server for a new one.'
+            ? 'That code is wrong or expired. Run ./setup.sh pair on the server for a new one.'
             : e.status === 429
               ? 'Too many attempts. Wait a few minutes and try again.'
               : e.message
@@ -118,20 +134,18 @@ export default function Settings() {
           </View>
         </View>
         {status.error && server && <Text style={{ color: theme.danger }}>{status.error}</Text>}
-        {!IS_BETA && (
-          <Chips<StorageMode>
-            options={['local', 'server']}
-            labels={{ local: 'local only', server: 'home server' }}
-            value={mode}
-            onChange={setStorageMode}
-          />
-        )}
+        <Chips<StorageMode>
+          options={['local', 'server']}
+          labels={{ local: 'local only', server: 'home server' }}
+          value={mode}
+          onChange={setStorageMode}
+        />
         {!server && (
           <Muted style={{ fontSize: 12 }}>
-            {IS_BETA
-              ? '// everything is saved on this phone only. nothing is sent anywhere. use "export my data" below now and then to keep a copy.'
-              : cfg
-                ? '// everything is saved on this phone. syncing is paused; your server pairing is kept.'
+            {cfg
+              ? '// everything is saved on this phone. syncing is paused; your server pairing is kept.'
+              : IS_BETA
+                ? '// everything is saved on this phone only. nothing is sent anywhere. use "export my data" below now and then, or back up to your own home server ("home server" above).'
                 : '// everything is saved on this phone. nothing is sent anywhere.'}
           </Muted>
         )}
@@ -149,7 +163,12 @@ export default function Settings() {
             </View>
           </>
         )}
-        {!cfg && server && <Muted>Everything is saved on this phone. Connect your home server to back it up and keep your photos and documents there.</Muted>}
+        {!cfg && server && (
+          <Muted>
+            Everything is saved on this phone. Connect your own home server to back it up and keep your photos and documents there. Only what you add in PawHub
+            is sent, never the rest of your camera roll. To set up a server, see the server folder on GitHub or pawhub-server.zip in the shared folder.
+          </Muted>
+        )}
       </Card>
 
       {!cfg && server && (
@@ -159,11 +178,11 @@ export default function Settings() {
             label="Server address"
             value={url}
             onChangeText={setUrl}
-            placeholder="https://pawhub.your-tailnet.ts.net"
+            placeholder="http://192.168.1.20:8787"
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
-            hint="Your server's Tailscale address. Tailscale must be connected on this phone. LAN mode: http://192.168.1.20:8787"
+            hint="Easiest: scan the QR code the server shows with your phone camera. At home: http://<server ip>:8787. With Tailscale: https://pawhub.your-tailnet.ts.net"
           />
           <Button title={checking ? 'Checking…' : 'Test connection'} variant="secondary" small onPress={test} disabled={checking || !url} />
           {reachable && <Muted style={{ fontSize: 13 }}>{reachable}</Muted>}
@@ -171,10 +190,10 @@ export default function Settings() {
             label="Pairing code"
             value={code}
             onChangeText={setCode}
-            placeholder="8 characters from the server logs"
+            placeholder="8 characters, e.g. K7XP-4M2Q"
             autoCapitalize="characters"
             autoCorrect={false}
-            hint='Find it with "docker compose logs pawhub", or run "pawhub-cli pair" for a new one.'
+            hint="Shown by ./setup.sh on the server. For a new one: ./setup.sh pair"
           />
           <Button title="Pair this phone" icon="link" onPress={doPair} disabled={checking} />
         </Card>
@@ -185,9 +204,9 @@ export default function Settings() {
         <Chips<SkinName>
           options={Object.keys(SKINS) as SkinName[]}
           value={skinName}
-          onChange={(v) => setSkin(v)}
+          onChange={(v) => setSkin(v, () => matchIconToSkin(v))}
         />
-        <Muted style={{ fontSize: 12 }}>{'// green or grey text. the app restarts to apply it.'}</Muted>
+        <Muted style={{ fontSize: 12 }}>{'// green or grey text, and the app icon to match. the app restarts to apply it.'}</Muted>
         <H2>home screen</H2>
         <Chips<ArtName> options={ART_NAMES} labels={ART_LABELS} value={art} onChange={setArt} />
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
@@ -207,7 +226,7 @@ export default function Settings() {
             />
             {icon !== art && <Button title="match home screen" variant="ghost" small onPress={() => setAppIcon(art).catch(() => {})} />}
             <Muted style={{ fontSize: 12 }}>
-              {'// launcher icon. it can take a few seconds to update, and some launchers drop a home screen shortcut; add it again from the app drawer.'}
+              {'// launcher icon, in the skin colour. it can take a few seconds to update, and some launchers drop a home screen shortcut; add it again from the app drawer.'}
             </Muted>
           </>
         )}

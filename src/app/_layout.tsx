@@ -9,6 +9,10 @@ import { loadFileIndex } from '../lib/files';
 import { SyncProvider } from '../lib/sync';
 import { StoreProvider, useStore } from '../store/store';
 
+// A pairing link (pawhub://pair?...) can open the app straight into settings;
+// keep the home screen underneath it so "back" works.
+export const unstable_settings = { anchor: 'index' };
+
 // Device-local settings are read synchronously once, before first render.
 loadServerConfig();
 loadFileIndex();

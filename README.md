@@ -11,11 +11,19 @@ built locally with Android Studio's Gradle. Nothing is built in or sent to a clo
 
 | | App id | Storage |
 |---|---|---|
-| **PawHub Beta** (for testers) | `com.pawhub.app.beta` | Only on the phone; nothing is ever sent anywhere. The server settings don't exist in this build. |
-| **PawHub** (the owner's copy) | `com.pawhub.app` | On the phone, plus optional sync with the owner's home server over Tailscale. |
+| **PawHub Beta** (for testers) | `com.pawhub.app.beta` | Starts with everything only on the phone. Testers can connect their own home server. |
+| **PawHub** (the owner's copy) | `com.pawhub.app` | On the phone, plus sync with the owner's home server. |
 
 Both come from this code. `app.config.js` picks the variant with `APP_VARIANT=beta`, and
-`src/lib/storageMode.ts` keeps the beta local-only.
+`src/lib/storageMode.ts` starts the beta in local mode.
+
+## Your own home server (optional)
+
+[`server/`](server/) is a small Docker server that each household runs for itself. It keeps
+the records, plus the photos and documents added in PawHub (not the rest of the camera roll).
+The phone stays the working copy and syncs whenever it reaches the server: on home Wi-Fi, or
+from anywhere once Tailscale is added. Setup is one command, `./setup.sh`, and pairing is a QR code.
+See [server/README.md](server/README.md).
 
 ## What's in it
 
@@ -28,13 +36,14 @@ Both come from this code. `app.config.js` picks the variant with `APP_VARIANT=be
 | Records | Scan paper with the camera or import PDFs and images; categories (vet, vaccine, adoption…) and "due soon" |
 | Appointments | Vet visits, grooming and more. Phone calendar sync is built in but switched off (`CALENDAR_SYNC` in `src/lib/calendar.ts`) |
 | Your data | "Export my data" saves everything, photos included, into one JSON file through the share sheet |
-| Look | Green or grey skin, five block-art home screen pictures, and a launcher icon you can switch between them |
+| Look | Green or grey skin, five block-art home screen pictures, and a launcher icon you can switch between them (in the skin's colour) |
+| Home server | Optional self-hosted backup and sync of records, photos and documents (see below) |
 
 ## Permissions
 
 - **Camera and photos:** asked for only when you take or pick a photo or scan a document.
 - **Calendar:** declared by the calendar library, but never requested while calendar sync is off.
-- **Internet:** every React Native app declares it. Only the owner's build uses it, to reach the home server; in the beta the sync engine never runs.
+- **Internet:** every React Native app declares it. It's used only to reach your own home server, and only if you connect one. In local mode the sync engine never runs.
 
 ## Verify the APK you downloaded
 
@@ -80,13 +89,14 @@ build, so never edit it by hand.
 ```
 src/app/                   screens (Expo Router: each file is a route)
   index.tsx                terminal home: boot animation, then the pets/ tree
+  pair.tsx                 pairing link (pawhub://pair?url=…&code=…) from the server's QR code
   settings.tsx             storage mode, server pairing, skin, icon, dates, export
   pet/new.tsx              create a pet
   pet/[id]/                per-pet tabs: profile, photos, training, toys, records
 src/store/                 local SQLite store (offline-first) and the data model
 src/lib/
   storageMode.ts           local only vs home server
-  sync.tsx, api.ts         sync engine and home server client (owner build only)
+  sync.tsx, api.ts         sync engine and home server client
   files.ts                 photos and documents on the phone
   exportData.ts            "export my data"
   appIcon.ts               switchable launcher icon
@@ -99,4 +109,5 @@ scripts/                   build-apk.sh, setup-signing.sh, make-icons.py
 app.config.js              the beta and owner variants
 CHANGELOG.md               what changed in each version
 docs/HOW-TO-INSTALL.txt    install guide for testers
+server/                    the self-hosted home server (Docker); see server/README.md
 ```

@@ -87,10 +87,15 @@ function readSkinName(): SkinName {
 export const skinName: SkinName = readSkinName();
 export const theme: Skin = SKINS[skinName];
 
-/** Save the skin and restart the app so every screen is rebuilt with it. */
-export async function setSkin(name: SkinName) {
+/**
+ * Save the skin and restart the app so every screen is rebuilt with it.
+ * beforeRestart runs after the skin is saved (settings uses it to recolour the
+ * app icon; on some phones that already restarts the app).
+ */
+export async function setSkin(name: SkinName, beforeRestart?: () => Promise<void>) {
   if (name === skinName) return;
   prefs.set(KEY, name);
+  await beforeRestart?.().catch(() => {});
   if (Platform.OS === 'web') {
     window.location.reload(); // browser preview
     return;

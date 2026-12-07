@@ -1,0 +1,9 @@
+#!/bin/sh
+# Admin commands: docker compose exec pawhub pawhub-cli help
+cd /app
+set -- node --disable-warning=ExperimentalWarning src/cli.ts "$@"
+if [ "$(id -u)" = 0 ]; then
+  # same user as the server, so files it creates stay readable by the server
+  exec setpriv --reuid="${PUID:-1000}" --regid="${PGID:-1000}" --clear-groups "$@"
+fi
+exec "$@"

@@ -2,7 +2,7 @@
   "expo": {
     "name": "PawHub",
     "slug": "pawhub",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icons/dog-paw.png",
     "userInterfaceStyle": "dark",
@@ -86,6 +86,51 @@
             "android": {
               "backgroundColor": "#000000",
               "foregroundImage": "./assets/icons/cat-foreground.png",
+              "monochromeImage": "./assets/icons/cat-monochrome.png"
+            }
+          },
+          {
+            "name": "DogPawGrey",
+            "ios": "./assets/icons/dog-paw-grey.png",
+            "android": {
+              "backgroundColor": "#000000",
+              "foregroundImage": "./assets/icons/dog-paw-grey-foreground.png",
+              "monochromeImage": "./assets/icons/dog-paw-monochrome.png"
+            }
+          },
+          {
+            "name": "CatPawGrey",
+            "ios": "./assets/icons/cat-paw-grey.png",
+            "android": {
+              "backgroundColor": "#000000",
+              "foregroundImage": "./assets/icons/cat-paw-grey-foreground.png",
+              "monochromeImage": "./assets/icons/cat-paw-monochrome.png"
+            }
+          },
+          {
+            "name": "BunnyGrey",
+            "ios": "./assets/icons/bunny-grey.png",
+            "android": {
+              "backgroundColor": "#000000",
+              "foregroundImage": "./assets/icons/bunny-grey-foreground.png",
+              "monochromeImage": "./assets/icons/bunny-monochrome.png"
+            }
+          },
+          {
+            "name": "PuppyGrey",
+            "ios": "./assets/icons/puppy-grey.png",
+            "android": {
+              "backgroundColor": "#000000",
+              "foregroundImage": "./assets/icons/puppy-grey-foreground.png",
+              "monochromeImage": "./assets/icons/puppy-monochrome.png"
+            }
+          },
+          {
+            "name": "CatGrey",
+            "ios": "./assets/icons/cat-grey.png",
+            "android": {
+              "backgroundColor": "#000000",
+              "foregroundImage": "./assets/icons/cat-grey-foreground.png",
               "monochromeImage": "./assets/icons/cat-monochrome.png"
             }
           }
