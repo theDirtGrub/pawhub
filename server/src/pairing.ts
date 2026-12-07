@@ -46,22 +46,22 @@ export const PAIR_PAGE = `<!doctype html>
  h1{color:#4af626;font-size:20px;margin:0 0 16px}
  .code{font-size:28px;letter-spacing:3px;color:#4af626;border:1px solid #1e2b1e;padding:12px;margin:12px 0;text-align:center}
  a.btn{display:block;border:1px solid #4af626;color:#4af626;text-decoration:none;padding:14px;margin:12px 0;text-align:center}
- a.alt{border-color:#6e7f6e;color:#bdbdbd}
  .muted{color:#6e7f6e;font-size:13px}
 </style></head><body>
 <h1># pair with pawhub</h1>
 <div class="muted">// server</div><div id="url"></div>
 <div class="muted" style="margin-top:12px">// pairing code</div><div class="code" id="code">--------</div>
 <a class="btn" id="open">[ open in pawhub ]</a>
-<a class="btn alt" id="open-beta">[ open in pawhub beta ]</a>
+
 <p class="muted">// nothing happens? open the app, go to settings, pick "home server", and type the address and code shown above.</p>
+<p class="muted">// <a id="open-dev" style="color:#6e7f6e">developer build</a></p>
 <script>
  var code = (new URLSearchParams(location.hash.slice(1)).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
  var url = location.origin;
  document.getElementById('url').textContent = url;
  if (code) document.getElementById('code').textContent = code.slice(0, 4) + '-' + code.slice(4);
  var q = 'pair?url=' + encodeURIComponent(url) + '&code=' + encodeURIComponent(code);
- document.getElementById('open').href = 'pawhub://' + q;
- document.getElementById('open-beta').href = 'pawhub-beta://' + q;
+ document.getElementById('open').href = 'pawhub-beta://' + q;
+ document.getElementById('open-dev').href = 'pawhub-dev://' + q; // development builds only
 </script>
 </body></html>`;

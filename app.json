@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "PawHub",
+    "name": "PawHub Beta",
     "slug": "pawhub",
     "version": "0.2.0",
     "orientation": "portrait",
@@ -8,7 +8,7 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.pawhub.app"
+      "bundleIdentifier": "com.pawhub.app.beta"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +17,7 @@
         "monochromeImage": "./assets/icons/dog-paw-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.pawhub.app",
+      "package": "com.pawhub.app.beta",
       "versionCode": 1
     },
     "web": {
@@ -138,7 +138,7 @@
       ],
       "./plugins/withReleaseSigning"
     ],
-    "scheme": "pawhub",
+    "scheme": "pawhub-beta",
     "experiments": {
       "typedRoutes": false
     },

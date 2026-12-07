@@ -12,7 +12,7 @@ import { freeUpSpace, getStoragePrefs, localUsage, setStoragePrefs, useFileIndex
 import { versionLabel } from '../lib/appInfo';
 import { exportData } from '../lib/exportData';
 import { appIconSupported, matchIconToSkin, setAppIcon, useAppIcon } from '../lib/appIcon';
-import { IS_BETA, setStorageMode, StorageMode, useStorageMode } from '../lib/storageMode';
+import { setStorageMode, StorageMode, useStorageMode } from '../lib/storageMode';
 import { useSync } from '../lib/sync';
 import { fmtDateTime, todayYmd } from '../lib/util';
 import { useStore } from '../store/store';
@@ -144,9 +144,7 @@ export default function Settings() {
           <Muted style={{ fontSize: 12 }}>
             {cfg
               ? '// everything is saved on this phone. syncing is paused; your server pairing is kept.'
-              : IS_BETA
-                ? '// everything is saved on this phone only. nothing is sent anywhere. use "export my data" below now and then, or back up to your own home server ("home server" above).'
-                : '// everything is saved on this phone. nothing is sent anywhere.'}
+              : '// everything is saved on this phone only. nothing is sent anywhere. use "export my data" below now and then, or back up to your own home server ("home server" above).'}
           </Muted>
         )}
         {cfg && server && (

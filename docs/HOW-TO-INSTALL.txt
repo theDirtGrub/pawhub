@@ -38,7 +38,7 @@ PawHub (not the rest of your camera roll), so a lost phone loses nothing.
 1. Unzip it on the computer that will run it, open a terminal in that
    folder and run:  ./setup.sh
 2. It shows a pairing code and a QR code. Scan the QR code with your
-   phone camera, tap the link, then "open in pawhub beta".
+   phone camera, tap the link, then "open in pawhub".
    Or, in the app: settings -> home server -> type the address and code.
 The README inside the zip explains backups, adding Tailscale so it syncs
 away from home, and the other commands.

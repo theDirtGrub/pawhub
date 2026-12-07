@@ -15,7 +15,7 @@ import { File, FileMode, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import { AppState, COLLECTIONS } from '../store/types';
-import { APP_BUILD, APP_VERSION, IS_BETA_BUILD } from './appInfo';
+import { APP_BUILD, APP_VERSION, RELEASE_CHANNEL } from './appInfo';
 import { fileEntries } from './files';
 import { todayYmd } from './util';
 
@@ -38,7 +38,7 @@ function header(state: AppState): { head: string; records: number } {
   const meta = {
     format: EXPORT_FORMAT,
     formatVersion: EXPORT_FORMAT_VERSION,
-    app: { version: APP_VERSION, build: APP_BUILD, variant: IS_BETA_BUILD ? 'beta' : 'personal' },
+    app: { version: APP_VERSION, build: APP_BUILD, variant: RELEASE_CHANNEL || 'release' },
     exportedAt: new Date().toISOString(),
     data,
   };

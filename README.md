@@ -24,15 +24,6 @@ It's written in TypeScript with React Native and Expo, and it's built locally wi
 
 Dates show as MM-DD-YYYY by default; DD-MM-YYYY can be picked in settings.
 
-## Two builds
-
-| Build | App id | Who it's for |
-|---|---|---|
-| **PawHub Beta** | `com.pawhub.app.beta` | Testers. Starts with everything stored only on the phone; a home server can be connected in settings. |
-| **PawHub** | `com.pawhub.app` | The owner's copy. Syncs with the owner's home server. |
-
-Both come from the same code (`app.config.js` picks the build) and can be installed side by side.
-
 ## Home server (optional)
 
 The [`server/`](server/) folder is a small Docker server that each household runs for itself.
@@ -83,14 +74,14 @@ You need Node.js, and Android Studio for the Android SDK and Java.
 npm install                     # libraries, at the versions in package-lock.json
 npx tsc --noEmit && npx expo lint
 npx expo start --web            # preview in the browser
-npx expo run:android            # debug build onto a phone over USB
+npx expo run:android            # debug build over USB; installs as "PawHub Dev", next to the real app
 ```
 
 To build a signed release APK:
 
 ```bash
 scripts/setup-signing.sh        # once: creates your own signing key outside the project
-scripts/build-apk.sh beta       # or: scripts/build-apk.sh personal
+scripts/build-apk.sh beta       # signed APK into apk/
 ```
 
 Your APK will carry your own signature, not the owner's. `android/` is generated on every

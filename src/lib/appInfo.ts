@@ -7,7 +7,8 @@ const extra = Constants.expoConfig?.extra ?? {};
 
 export const APP_VERSION: string = Constants.expoConfig?.version ?? '0.0.0';
 export const APP_BUILD: string = typeof extra.buildNumber === 'string' ? extra.buildNumber : 'dev';
-export const IS_BETA_BUILD = extra.variant === 'beta';
+/** Release stage shown after the version. Set it to '' when the app leaves testing. */
+export const RELEASE_CHANNEL = 'beta';
 
-/** e.g. "v0.2.0-beta (build 261207153)" */
-export const versionLabel = () => `v${APP_VERSION}${IS_BETA_BUILD ? '-beta' : ''} (build ${APP_BUILD})`;
+/** e.g. "v0.2.0-beta (build 2)" */
+export const versionLabel = () => `v${APP_VERSION}${RELEASE_CHANNEL ? `-${RELEASE_CHANNEL}` : ''} (build ${APP_BUILD})`;

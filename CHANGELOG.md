@@ -13,6 +13,9 @@ both in the app: on the boot screen and at the bottom of settings.
 
 ## [Unreleased]
 
+### Changes
+- The server's pairing page now has a single "open in pawhub" button.
+
 ## [0.2.0] - 2026-12-07
 
 ### Features
