@@ -7,7 +7,7 @@ Your phone keeps working offline and catches up when it can reach the server aga
 Each household runs its own server. Nothing is shared between servers and
 nothing goes to the cloud.
 
-- One container, about 250 MB, very little memory. A Raspberry Pi 4, NAS or old laptop is plenty.
+- One small container that uses very little memory. A Raspberry Pi 4, NAS or old laptop is plenty.
 - Everything it stores is in one folder, `./data`.
 - Optional: a second container (Tailscale) so your phone reaches the server away from home too.
 
@@ -73,8 +73,28 @@ reach. Nothing gets opened up to the internet. You can add it any time; your dat
 Once it's running, the auth key isn't needed anymore. `./tailscale/state` keeps
 the server signed in. Keep that folder private, like a key.
 
-**Tailscale only:** to hide the server from your home network, set `PAWHUB_BIND=127.0.0.1` in `.env`.
-**Locking it down further:** see `SERVER_TAILSCALE.md` in the project for tags and an access policy that let only your phone reach the server.
+### Optional: lock it down
+
+- **Tailscale only:** set `PAWHUB_BIND=127.0.0.1` in `.env` to hide the server from your home network.
+- **Only your phone can reach it:** in the Tailscale admin console, give the server and phone
+  their own tags, and allow just that one connection.
+  1. **Access controls**: add the policy below (merge it with any rules you already have).
+  2. When you make the auth key, tag it `tag:pawhub`, or set `TS_EXTRA_ARGS=--advertise-tags=tag:pawhub` in `.env`.
+  3. **Machines**: give your phone the tag `tag:pawhub-client`.
+
+  ```json
+  {
+    "tagOwners": {
+      "tag:pawhub": ["autogroup:admin"],
+      "tag:pawhub-client": ["autogroup:admin"]
+    },
+    "grants": [
+      { "src": ["tag:pawhub-client"], "dst": ["tag:pawhub"], "ip": ["tcp:443"] }
+    ]
+  }
+  ```
+
+  The server can then only answer your phone. It can't start a connection to any of your devices.
 
 ## Everyday commands
 
@@ -127,7 +147,7 @@ These files are fine to publish: they hold no passwords or keys. Your own `.env`
 ## For developers
 
 Node 24+, TypeScript run directly by Node (no build step), SQLite through `node:sqlite`,
-`sharp` for thumbnails. The API is described in `SERVER_HANDOFF.md` in the project.
+`sharp` for thumbnails. The routes are in `src/app.ts`; the app's side of the same API is `src/lib/api.ts` and `src/lib/sync.tsx`.
 
 ```bash
 npm install
